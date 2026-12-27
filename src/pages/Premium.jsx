@@ -10,7 +10,7 @@ const PLANS = [
   { id: 'year', label: '1 yil', price: 799000 },
 ]
 
-const CARD_NUMBER = '0000 0000 0000 0000' // Admin: bu yerga haqiqiy karta raqamingizni yozing
+const CARD_NUMBER = '4067 0700 0734 6310' // Admin: bu yerga haqiqiy karta raqamingizni yozing
 
 export default function Premium() {
   const { user, profile } = useAuth()
