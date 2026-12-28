@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
+import BulkImport from './BulkImport'
 
 const EMPTY_FORM = { topic: '', question: '', options: ['', '', '', ''], correct_index: 0, explanation: '' }
 
@@ -8,6 +9,8 @@ export default function AdminQuestions() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [mode, setMode] = useState('bulk') // 'bulk' | 'single'
+  const [bulkTopic, setBulkTopic] = useState('')
 
   async function load() {
     const { data } = await supabase.from('questions').select('*').order('created_at', { ascending: false })
@@ -73,6 +76,20 @@ export default function AdminQuestions() {
 
   return (
     <div className="stack">
+      <div className="tabs">
+        <button className={'tab' + (mode === 'bulk' ? ' active' : '')} onClick={() => setMode('bulk')}>Ommaviy import</button>
+        <button className={'tab' + (mode === 'single' ? ' active' : '')} onClick={() => setMode('single')}>Bitta-bitta qo'shish</button>
+      </div>
+
+      {mode === 'bulk' && (
+        <div className="card stack">
+          <div className="section-label" style={{ marginTop: 0 }}>Mavzu (fan/mockka bog'lanmagan, eski uslub)</div>
+          <input value={bulkTopic} onChange={(e) => setBulkTopic(e.target.value)} placeholder="Masalan: Fuqarolik huquqi" />
+          <BulkImport topicLabel={bulkTopic || "Tasniflanmagan"} onImported={load} />
+        </div>
+      )}
+
+      {mode === 'single' && (
       <div className="card">
         <div className="section-label" style={{ marginTop: 0 }}>{editingId ? 'Savolni tahrirlash' : 'Yangi savol qo\'shish'}</div>
         <form onSubmit={handleSubmit}>
@@ -102,6 +119,7 @@ export default function AdminQuestions() {
           </div>
         </form>
       </div>
+      )}
 
       <div className="card">
         <div className="section-label" style={{ marginTop: 0 }}>Savollar bazasi ({rows?.length ?? 0})</div>
