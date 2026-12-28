@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../../supabaseClient'
+import { extractTextFromFile } from '../../fileTextExtract'
 
 // Botdagi/fayllardagi odatiy format:
 // Savol matni
@@ -74,6 +75,25 @@ export default function BulkImport({ subjectId, mockId, topicLabel, onImported }
   const [preview, setPreview] = useState(null)
   const [importing, setImporting] = useState(false)
   const [result, setResult] = useState('')
+  const [extracting, setExtracting] = useState(false)
+  const [extractError, setExtractError] = useState('')
+
+  async function handleFileSelect(e) {
+    const file = e.target.files[0]
+    if (!file) return
+    setExtractError('')
+    setExtracting(true)
+    try {
+      const extracted = await extractTextFromFile(file)
+      setText(extracted)
+      setPreview(null)
+      setResult('')
+    } catch (err) {
+      setExtractError(err.message || "Faylni o'qib bo'lmadi.")
+    }
+    setExtracting(false)
+    e.target.value = '' // xohlasa shu faylni qayta tanlay olsin
+  }
 
   function handlePreview() {
     setPreview(parseBulkText(text))
@@ -116,6 +136,11 @@ export default function BulkImport({ subjectId, mockId, topicLabel, onImported }
       <p className="muted">
         Savollarni shu formatda joylashtiring: savol matni, so'ng <code>A)</code>–<code>D)</code> variantlari, <code>To'g'ri: B</code>, ixtiyoriy <code>Izoh: ...</code>. Har bir savol orasida bo'sh qator qoldiring.
       </p>
+      <label>Fayldan yuklash (ixtiyoriy)</label>
+      <input type="file" accept=".txt,.docx,.pdf" onChange={handleFileSelect} disabled={extracting} />
+      {extracting && <p className="muted">Fayldan matn o'qilmoqda...</p>}
+      {extractError && <div className="error-box">{extractError}</div>}
+      <label>Yoki matnni to'g'ridan-to'g'ri joylashtiring</label>
       <textarea rows={10} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Savol matni?\nA) variant\nB) variant\nC) variant\nD) variant\nTo'g'ri: B\nIzoh: ...\n\n(keyingi savol)"} />
       <div className="row">
         <button type="button" className="btn-secondary" style={{ width: 'auto' }} onClick={handlePreview} disabled={!text.trim()}>
