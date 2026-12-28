@@ -49,6 +49,10 @@ export default function Dashboard() {
           <b>💎 Premium</b>
           <span>Cheksiz test, qo'llanmalar</span>
         </Link>
+        <Link to="/help" className="menu-item">
+          <b>❓ Yordam</b>
+          <span>Ko'p so'raladigan savollar</span>
+        </Link>
         {profile?.is_admin && (
           <Link to="/admin" className="menu-item">
             <b>⚙️ Admin panel</b>
