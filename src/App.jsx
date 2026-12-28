@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard'
 import MockTest from './pages/MockTest'
 import Results from './pages/Results'
 import Premium from './pages/Premium'
+import Help from './pages/Help'
 import Admin from './pages/Admin'
 
 function Gate({ children, requireIntro = true, requireAdmin = false }) {
@@ -67,6 +68,14 @@ export default function App() {
             element={
               <Gate>
                 <Premium />
+              </Gate>
+            }
+          />
+          <Route
+            path="/help"
+            element={
+              <Gate>
+                <Help />
               </Gate>
             }
           />
