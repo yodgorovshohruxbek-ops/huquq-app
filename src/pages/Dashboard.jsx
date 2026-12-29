@@ -41,6 +41,10 @@ export default function Dashboard() {
           <b>📝 Test yechish</b>
           <span>Mavzu tanlab mock test</span>
         </Link>
+        <Link to="/modda" className="menu-item">
+          <b>🧩 Moddani tiklash</b>
+          <span>Moddalarni eslab qolish o'yini</span>
+        </Link>
         <Link to="/results" className="menu-item">
           <b>📊 Natijalarim</b>
           <span>Tarix va tahlil</span>
