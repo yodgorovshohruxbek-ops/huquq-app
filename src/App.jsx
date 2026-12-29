@@ -9,6 +9,7 @@ import Results from './pages/Results'
 import Premium from './pages/Premium'
 import Help from './pages/Help'
 import Admin from './pages/Admin'
+import ModdaGame from './pages/ModdaGame'
 
 function Gate({ children, requireIntro = true, requireAdmin = false }) {
   const { session, profile, profileLoading } = useAuth()
@@ -68,6 +69,14 @@ export default function App() {
             element={
               <Gate>
                 <Premium />
+              </Gate>
+            }
+          />
+          <Route
+            path="/modda"
+            element={
+              <Gate>
+                <ModdaGame />
               </Gate>
             }
           />
