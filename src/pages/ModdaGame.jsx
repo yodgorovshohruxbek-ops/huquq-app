@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MODDALAR } from '../data/moddalar'
+import { supabase } from '../supabaseClient'
 
 const ROUNDS = 5
 
@@ -72,6 +72,9 @@ export default function ModdaGame() {
   const [numInput, setNumInput] = useState('')
   const [result, setResult] = useState(null)
 
+  const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState('')
+
   const round = rounds[roundIdx]
 
   function resetRound() {
@@ -81,8 +84,33 @@ export default function ModdaGame() {
     setResult(null)
   }
 
-  function start() {
-    const picked = shuffle(MODDALAR)
+  // Modda matnlarini Supabase'dan olib, tasdiqlangan va faol moddalarni tanlaymiz
+  async function start() {
+    setNotice('')
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('articles')
+      .select('id, number, title, body, blanks, explanation')
+      .eq('active', true)
+      .eq('verified', true)
+    setLoading(false)
+    if (error) {
+      setNotice("Modda ma'lumotlarini yuklashda xatolik: " + error.message)
+      return
+    }
+    if (!data || data.length === 0) {
+      setNotice("Hozircha tasdiqlangan modda yo'q.")
+      return
+    }
+    const articles = data.map((row) => ({
+      id: row.id,
+      number: row.number,
+      title: row.title,
+      text: row.body,
+      blanks: row.blanks || {},
+      explanation: row.explanation || '',
+    }))
+    const picked = shuffle(articles)
       .slice(0, ROUNDS)
       .map((a) => makeRound(a, mode, difficulty))
     setRounds(picked)
@@ -214,7 +242,10 @@ export default function ModdaGame() {
             {difficulty === 'qiyin' && "Qiyin: so'zlarni yozasiz va modda raqamini ham topasiz."}
           </p>
 
-          <button type="button" className="btn-primary" onClick={start}>Boshlash</button>
+          {notice && <div className="error-box">{notice}</div>}
+          <button type="button" className="btn-primary" onClick={start} disabled={loading}>
+            {loading ? 'Yuklanmoqda...' : 'Boshlash'}
+          </button>
         </div>
       </div>
     )
